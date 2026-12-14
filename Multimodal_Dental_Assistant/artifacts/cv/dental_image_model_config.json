@@ -1,0 +1,319 @@
+{
+  "module_version": "cv-baseline-0.5.0",
+  "created_utc": "2026-12-12T19:51:05.953239+00:00",
+  "model_available": true,
+  "unavailable_reason": null,
+  "backbone": "resnet18 (torchvision), ImageNet1K_V1 initialisation",
+  "labels": [
+    "Gingivitis",
+    "Class II Malocclusion",
+    "Dental Crowding",
+    "Tooth Structure Loss",
+    "Dental Caries",
+    "Convex Profile",
+    "Mandibular Skeletal Asymmetry",
+    "Periodontitis",
+    "Class III Malocclusion",
+    "Pulpitis",
+    "Deep Overbite"
+  ],
+  "candidate_labels": [
+    "Gingivitis",
+    "Class II Malocclusion",
+    "Dental Crowding",
+    "Tooth Structure Loss",
+    "Dental Caries",
+    "Convex Profile",
+    "Mandibular Skeletal Asymmetry",
+    "Periodontitis",
+    "Class III Malocclusion",
+    "Pulpitis",
+    "Deep Overbite"
+  ],
+  "label_info": {
+    "Gingivitis": {
+      "threshold": 0.6941990256309509,
+      "threshold_source": "per-label threshold maximising F1 on the validation split",
+      "val_auroc": 0.9029413402862146,
+      "val_ap": 0.826095644502874,
+      "val_f1_at_threshold": 0.8168295792605185,
+      "reportable": true,
+      "reliability": "acceptable",
+      "test_auroc": 0.9267959783305839,
+      "test_auroc_ci95": [
+        0.9101287799044819,
+        0.9471453060857019
+      ],
+      "test_ap": 0.8246850482650727,
+      "test_prevalence": 0.27275025278058646,
+      "n_test_pos_images": 1079,
+      "n_test_pos_patients": 247
+    },
+    "Class II Malocclusion": {
+      "threshold": 0.3794933557510376,
+      "threshold_source": "per-label threshold maximising F1 on the validation split",
+      "val_auroc": 0.8549525954541768,
+      "val_ap": 0.6314027938872777,
+      "val_f1_at_threshold": 0.6770797962648556,
+      "reportable": true,
+      "reliability": "acceptable",
+      "test_auroc": 0.85746138319161,
+      "test_auroc_ci95": [
+        0.8308871922156644,
+        0.8824855960794213
+      ],
+      "test_ap": 0.5985296001188689,
+      "test_prevalence": 0.2575834175935288,
+      "n_test_pos_images": 1019,
+      "n_test_pos_patients": 206
+    },
+    "Dental Crowding": {
+      "threshold": 0.6007155179977417,
+      "threshold_source": "per-label threshold maximising F1 on the validation split",
+      "val_auroc": 0.9128958571462409,
+      "val_ap": 0.656295873572247,
+      "val_f1_at_threshold": 0.6662404092071611,
+      "reportable": true,
+      "reliability": "acceptable",
+      "test_auroc": 0.898886770889304,
+      "test_auroc_ci95": [
+        0.8713342673213642,
+        0.9239572805613763
+      ],
+      "test_ap": 0.6566618913796345,
+      "test_prevalence": 0.18351870576339738,
+      "n_test_pos_images": 726,
+      "n_test_pos_patients": 167
+    },
+    "Tooth Structure Loss": {
+      "threshold": 0.703345775604248,
+      "threshold_source": "per-label threshold maximising F1 on the validation split",
+      "val_auroc": 0.8924035414164826,
+      "val_ap": 0.5965075886002802,
+      "val_f1_at_threshold": 0.6037267080745342,
+      "reportable": true,
+      "reliability": "acceptable",
+      "test_auroc": 0.892607528810689,
+      "test_auroc_ci95": [
+        0.8606445746375782,
+        0.9235166677228401
+      ],
+      "test_ap": 0.6195313884956597,
+      "test_prevalence": 0.10439838220424671,
+      "n_test_pos_images": 413,
+      "n_test_pos_patients": 141
+    },
+    "Dental Caries": {
+      "threshold": 0.5183480978012085,
+      "threshold_source": "per-label threshold maximising F1 on the validation split",
+      "val_auroc": 0.6467768863272139,
+      "val_ap": 0.21746740932922015,
+      "val_f1_at_threshold": 0.2549173878835562,
+      "reportable": true,
+      "reliability": "weak",
+      "test_auroc": 0.6559627902252393,
+      "test_auroc_ci95": [
+        0.6049285757544058,
+        0.6962402214163357
+      ],
+      "test_ap": 0.21360084292869794,
+      "test_prevalence": 0.1301820020222447,
+      "n_test_pos_images": 515,
+      "n_test_pos_patients": 137
+    },
+    "Convex Profile": {
+      "threshold": 0.6519090533256531,
+      "threshold_source": "per-label threshold maximising F1 on the validation split",
+      "val_auroc": 0.8890512459288697,
+      "val_ap": 0.39896522176040455,
+      "val_f1_at_threshold": 0.4766269477543538,
+      "reportable": true,
+      "reliability": "acceptable",
+      "test_auroc": 0.9064926832802086,
+      "test_auroc_ci95": [
+        0.8868148052498933,
+        0.9237154514926297
+      ],
+      "test_ap": 0.510854274406921,
+      "test_prevalence": 0.12032355915065723,
+      "n_test_pos_images": 476,
+      "n_test_pos_patients": 118
+    },
+    "Mandibular Skeletal Asymmetry": {
+      "threshold": 0.49872586131095886,
+      "threshold_source": "per-label threshold maximising F1 on the validation split",
+      "val_auroc": 0.8876341072716729,
+      "val_ap": 0.3416087638900546,
+      "val_f1_at_threshold": 0.4187035069075452,
+      "reportable": true,
+      "reliability": "acceptable",
+      "test_auroc": 0.9120021881838074,
+      "test_auroc_ci95": [
+        0.8905331484711692,
+        0.9336270677081352
+      ],
+      "test_ap": 0.43619592012324343,
+      "test_prevalence": 0.07583417593528817,
+      "n_test_pos_images": 300,
+      "n_test_pos_patients": 75
+    },
+    "Periodontitis": {
+      "threshold": 0.902265727519989,
+      "threshold_source": "per-label threshold maximising F1 on the validation split",
+      "val_auroc": 0.8553863969017338,
+      "val_ap": 0.46091694212317547,
+      "val_f1_at_threshold": 0.5412371134020618,
+      "reportable": true,
+      "reliability": "acceptable",
+      "test_auroc": 0.8838570048088193,
+      "test_auroc_ci95": [
+        0.8373799364515049,
+        0.9260920437769694
+      ],
+      "test_ap": 0.4686675620975421,
+      "test_prevalence": 0.059403437815975735,
+      "n_test_pos_images": 235,
+      "n_test_pos_patients": 61
+    },
+    "Class III Malocclusion": {
+      "threshold": 0.4127076268196106,
+      "threshold_source": "per-label threshold maximising F1 on the validation split",
+      "val_auroc": 0.7942521599444275,
+      "val_ap": 0.23102169340344864,
+      "val_f1_at_threshold": 0.2921739130434783,
+      "reportable": true,
+      "reliability": "acceptable",
+      "test_auroc": 0.8222390139203519,
+      "test_auroc_ci95": [
+        0.7890186478967586,
+        0.853360090651127
+      ],
+      "test_ap": 0.26567545734672304,
+      "test_prevalence": 0.06673407482305359,
+      "n_test_pos_images": 264,
+      "n_test_pos_patients": 56
+    },
+    "Pulpitis": {
+      "threshold": 0.24889914691448212,
+      "threshold_source": "per-label threshold maximising F1 on the validation split",
+      "val_auroc": 0.792244427207256,
+      "val_ap": 0.26245937195534913,
+      "val_f1_at_threshold": 0.39643652561247217,
+      "reportable": true,
+      "reliability": "acceptable",
+      "test_auroc": 0.8402941070722323,
+      "test_auroc_ci95": [
+        0.769656603253649,
+        0.885926606680133
+      ],
+      "test_ap": 0.3379632337202677,
+      "test_prevalence": 0.036905965621840245,
+      "n_test_pos_images": 146,
+      "n_test_pos_patients": 47
+    },
+    "Deep Overbite": {
+      "threshold": 0.49464818835258484,
+      "threshold_source": "per-label threshold maximising F1 on the validation split",
+      "val_auroc": 0.8765885076807679,
+      "val_ap": 0.2914788779816852,
+      "val_f1_at_threshold": 0.3547169811320755,
+      "reportable": true,
+      "reliability": "acceptable",
+      "test_auroc": 0.8938385809113742,
+      "test_auroc_ci95": [
+        0.8667308185704399,
+        0.9219419996121258
+      ],
+      "test_ap": 0.3348057945560582,
+      "test_prevalence": 0.06066734074823053,
+      "n_test_pos_images": 240,
+      "n_test_pos_patients": 58
+    }
+  },
+  "preprocessing": {
+    "decode": "PIL; EXIF orientation applied; converted to RGB",
+    "downscale_longest_side_px": 256,
+    "resize": "aspect-preserving letterbox to 224x224 (no cropping)",
+    "pad_color_rgb": [
+      124,
+      116,
+      104
+    ],
+    "normalize": {
+      "mean": [
+        0.485,
+        0.456,
+        0.406
+      ],
+      "std": [
+        0.229,
+        0.224,
+        0.225
+      ]
+    },
+    "tensor_shape": [
+      3,
+      224,
+      224
+    ]
+  },
+  "input_scope": {
+    "supported_modalities": [
+      "photograph"
+    ],
+    "grayscale_chroma_p95_max": 6.0,
+    "basis": "modalities with verified data behind them"
+  },
+  "quality_thresholds": {
+    "source": "5th/95th percentiles of the training split, per image group; relative to this dataset, not a clinical quality standard",
+    "colour": {
+      "n_images": 17932,
+      "laplacian_var_p05": 32.83213000000001,
+      "brightness_p05": 78.06172000000001,
+      "brightness_p95": 151.53428000000002,
+      "contrast_p05": 31.65345,
+      "frac_dark_p95": 0.0729,
+      "frac_bright_p95": 0.0132,
+      "min_side_p05": 252.0
+    }
+  },
+  "environment": {
+    "python": "3.13.16",
+    "torch": "2.11.0+cu130",
+    "torchvision": "0.26.0+cu130",
+    "device": "cuda",
+    "gpu": "Tesla T4",
+    "cuda": "13.0",
+    "cudnn": 92700
+  },
+  "training": {
+    "seed": 42,
+    "split": "duplicate-aware patient-group stratified, folds (14, 3, 3) of 20",
+    "modalities": [
+      "photograph"
+    ],
+    "max_images_per_checkup_per_modality": 4,
+    "label_rule": "labels in >= 400 labelled checkups and >= 30 patients in val and test",
+    "debug_subset": false
+  },
+  "dataset": {
+    "name": "Casangels Oro-dental Dataset (COde)",
+    "doi": "10.57967/hf/6421",
+    "license_note": "CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Verified 2026-12-07 from the dataset card at https://huggingface.co/datasets/zirak-ai/COde (license: cc-by-4.0, gated: false) and from Data Usage Agreement.pdf in the same repo: no re-identification; research, educational or development use only; handle securely. DOI 10.57967/hf/6421 resolves to that repo. Cite: H. Lv, I. Haq, J. Du, J. Ma, B. Zhu, X. Dang, et al., COde: A benchmark multimodal oro-dental dataset for large vision-language models, Hugging Face, 2025.",
+    "label_provenance": "checkup-level keywords matched from clinician text notes (English translation by the dataset authors); not image annotations",
+    "n_checkups": 8775,
+    "n_patients": 4800,
+    "photograph_duplicates": {
+      "unique_images": 37020,
+      "files": 49938,
+      "redundant_copies": 12918,
+      "files_in_exact_duplicate_groups": 22616,
+      "duplicate_groups": 9698,
+      "groups_same_checkup_only": 209,
+      "groups_across_checkups_same_patient": 2539,
+      "groups_across_patients": 6950,
+      "files_in_cross_patient_groups": 16973,
+      "largest_group": 12
+    }
+  }
+}

@@ -1,0 +1,290 @@
+{
+  "validation": {
+    "per_label": [
+      {
+        "label": "caries",
+        "support": 98,
+        "predicted_positive": 83,
+        "threshold": 0.75,
+        "precision": 0.8313253012048193,
+        "recall": 0.7040816326530612,
+        "f1": 0.7624309392265194,
+        "auroc": 0.9552995391705069,
+        "average_precision": 0.8239869671377984
+      },
+      {
+        "label": "developmental_anomaly",
+        "support": 5,
+        "predicted_positive": 4,
+        "threshold": 0.7,
+        "precision": 1.0,
+        "recall": 0.8,
+        "f1": 0.8888888888888888,
+        "auroc": 0.9363253856942497,
+        "average_precision": 0.8043103448275862
+      },
+      {
+        "label": "discoloration",
+        "support": 25,
+        "predicted_positive": 38,
+        "threshold": 0.3,
+        "precision": 0.631578947368421,
+        "recall": 0.96,
+        "f1": 0.7619047619047619,
+        "auroc": 0.9898989898989898,
+        "average_precision": 0.7490940551068428
+      },
+      {
+        "label": "impaction",
+        "support": 13,
+        "predicted_positive": 12,
+        "threshold": 0.45,
+        "precision": 0.8333333333333334,
+        "recall": 0.7692307692307693,
+        "f1": 0.8,
+        "auroc": 0.9733224222585924,
+        "average_precision": 0.8433587793027626
+      },
+      {
+        "label": "malocclusion",
+        "support": 279,
+        "predicted_positive": 269,
+        "threshold": 0.8,
+        "precision": 0.9962825278810409,
+        "recall": 0.9605734767025089,
+        "f1": 0.9781021897810219,
+        "auroc": 0.9922232836113355,
+        "average_precision": 0.9933435714838663
+      },
+      {
+        "label": "missing_teeth",
+        "support": 23,
+        "predicted_positive": 20,
+        "threshold": 0.9,
+        "precision": 0.85,
+        "recall": 0.7391304347826086,
+        "f1": 0.7906976744186046,
+        "auroc": 0.9490772599311855,
+        "average_precision": 0.6981975059004872
+      },
+      {
+        "label": "periodontal",
+        "support": 180,
+        "predicted_positive": 139,
+        "threshold": 0.85,
+        "precision": 0.9784172661870504,
+        "recall": 0.7555555555555555,
+        "f1": 0.8526645768025078,
+        "auroc": 0.9738331268071045,
+        "average_precision": 0.9415851851254001
+      },
+      {
+        "label": "previous_treatment",
+        "support": 20,
+        "predicted_positive": 27,
+        "threshold": 0.15,
+        "precision": 0.2222222222222222,
+        "recall": 0.3,
+        "f1": 0.2553191489361702,
+        "auroc": 0.8541547277936963,
+        "average_precision": 0.17268817720654517
+      },
+      {
+        "label": "pulp_disease",
+        "support": 59,
+        "predicted_positive": 73,
+        "threshold": 0.65,
+        "precision": 0.6164383561643836,
+        "recall": 0.7627118644067796,
+        "f1": 0.6818181818181818,
+        "auroc": 0.9472492991435405,
+        "average_precision": 0.6248939150458522
+      },
+      {
+        "label": "residual_root",
+        "support": 6,
+        "predicted_positive": 6,
+        "threshold": 0.5,
+        "precision": 1.0,
+        "recall": 1.0,
+        "f1": 1.0,
+        "auroc": 1.0,
+        "average_precision": 1.0
+      },
+      {
+        "label": "tooth_structure_defect",
+        "support": 109,
+        "predicted_positive": 182,
+        "threshold": 0.25,
+        "precision": 0.5659340659340659,
+        "recall": 0.944954128440367,
+        "f1": 0.7079037800687286,
+        "auroc": 0.9522980973471324,
+        "average_precision": 0.7864311774949764
+      }
+    ],
+    "micro_f1": 0.8239520958083832,
+    "macro_f1": 0.7708845583495804,
+    "weighted_f1": 0.8343471781575696,
+    "micro_precision": 0.8065650644783119,
+    "micro_recall": 0.8421052631578947,
+    "macro_recall": 0.7905670783428774,
+    "subset_accuracy": 0.7534818941504178,
+    "hamming_accuracy": 0.9627753861737148,
+    "hamming_loss": 0.037224613826285134,
+    "n_samples": 718
+  },
+  "test": {
+    "per_label": [
+      {
+        "label": "caries",
+        "support": 86,
+        "predicted_positive": 94,
+        "threshold": 0.75,
+        "precision": 0.7978723404255319,
+        "recall": 0.872093023255814,
+        "f1": 0.8333333333333334,
+        "auroc": 0.9854816417282615,
+        "average_precision": 0.877565143902987
+      },
+      {
+        "label": "developmental_anomaly",
+        "support": 10,
+        "predicted_positive": 7,
+        "threshold": 0.7,
+        "precision": 0.8571428571428571,
+        "recall": 0.6,
+        "f1": 0.7058823529411765,
+        "auroc": 0.9962705121829936,
+        "average_precision": 0.8078251719041193
+      },
+      {
+        "label": "discoloration",
+        "support": 74,
+        "predicted_positive": 117,
+        "threshold": 0.3,
+        "precision": 0.5982905982905983,
+        "recall": 0.9459459459459459,
+        "f1": 0.7329842931937173,
+        "auroc": 0.9925873485195519,
+        "average_precision": 0.8808216434353898
+      },
+      {
+        "label": "impaction",
+        "support": 2,
+        "predicted_positive": 5,
+        "threshold": 0.45,
+        "precision": 0.2,
+        "recall": 0.5,
+        "f1": 0.2857142857142857,
+        "auroc": 0.9957899950470529,
+        "average_precision": 0.5526315789473684
+      },
+      {
+        "label": "malocclusion",
+        "support": 1348,
+        "predicted_positive": 1337,
+        "threshold": 0.8,
+        "precision": 0.9992520568436799,
+        "recall": 0.9910979228486647,
+        "f1": 0.9951582867783985,
+        "auroc": 0.9992223358803531,
+        "average_precision": 0.999699574592435
+      },
+      {
+        "label": "missing_teeth",
+        "support": 29,
+        "predicted_positive": 27,
+        "threshold": 0.9,
+        "precision": 0.8148148148148148,
+        "recall": 0.7586206896551724,
+        "f1": 0.7857142857142857,
+        "auroc": 0.9856841157734386,
+        "average_precision": 0.7577505812815267
+      },
+      {
+        "label": "periodontal",
+        "support": 296,
+        "predicted_positive": 275,
+        "threshold": 0.85,
+        "precision": 0.9890909090909091,
+        "recall": 0.918918918918919,
+        "f1": 0.9527145359019265,
+        "auroc": 0.9946210340775559,
+        "average_precision": 0.9736256378244856
+      },
+      {
+        "label": "previous_treatment",
+        "support": 13,
+        "predicted_positive": 49,
+        "threshold": 0.15,
+        "precision": 0.10204081632653061,
+        "recall": 0.38461538461538464,
+        "f1": 0.16129032258064516,
+        "auroc": 0.9419629175605271,
+        "average_precision": 0.2364844513444745
+      },
+      {
+        "label": "pulp_disease",
+        "support": 161,
+        "predicted_positive": 129,
+        "threshold": 0.65,
+        "precision": 0.8914728682170543,
+        "recall": 0.7142857142857143,
+        "f1": 0.7931034482758621,
+        "auroc": 0.9844904160822814,
+        "average_precision": 0.8679451280438589
+      },
+      {
+        "label": "residual_root",
+        "support": 2,
+        "predicted_positive": 3,
+        "threshold": 0.5,
+        "precision": 0.6666666666666666,
+        "recall": 1.0,
+        "f1": 0.8,
+        "auroc": 1.0,
+        "average_precision": 1.0
+      },
+      {
+        "label": "tooth_structure_defect",
+        "support": 160,
+        "predicted_positive": 236,
+        "threshold": 0.25,
+        "precision": 0.6059322033898306,
+        "recall": 0.89375,
+        "f1": 0.7222222222222222,
+        "auroc": 0.9786270822138636,
+        "average_precision": 0.7616598065494606
+      }
+    ],
+    "micro_f1": 0.9179372197309417,
+    "macro_f1": 0.7061924878778048,
+    "weighted_f1": 0.9292720444178475,
+    "micro_precision": 0.8982009653356735,
+    "micro_recall": 0.9385602934433745,
+    "macro_recall": 0.7799388726841469,
+    "subset_accuracy": 0.8753092528451262,
+    "hamming_accuracy": 0.9835365030812829,
+    "hamming_loss": 0.016463496918717107,
+    "n_samples": 2021
+  },
+  "label_counts": {
+    "malocclusion": 3263,
+    "periodontal": 2239,
+    "tooth_structure_defect": 1048,
+    "caries": 584,
+    "discoloration": 516,
+    "pulp_disease": 450,
+    "missing_teeth": 288,
+    "previous_treatment": 88,
+    "impaction": 57,
+    "developmental_anomaly": 55,
+    "residual_root": 32
+  },
+  "split_sizes": {
+    "train": 4812,
+    "val": 718,
+    "test": 2021
+  }
+}

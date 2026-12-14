@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+
+# Local logs and development previews
+*.log
+
+# Hugging Face / torch caches
+.cache/
+artifacts/**/_best_state.pt
+
+# Large model weights are distributed separately:
+#   artifacts/cv/*.pt              (original CV checkpoints)
+#   artifacts/nlp/model/           (exported BiomedBERT + tokenizer)
+# See README.md and FINAL_SUMMARY.md for hashes and reproduction commands.
+artifacts/cv/*.pt
+artifacts/nlp/model/
+
+# Generated report bundles
+reports/*
+!reports/.gitkeep

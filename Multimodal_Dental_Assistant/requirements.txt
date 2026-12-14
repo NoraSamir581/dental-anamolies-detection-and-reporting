@@ -1,0 +1,33 @@
+# Dentivue — Multimodal Dental Assistant
+# Runtime requirements, pinned to the versions used for training, testing and
+# the delivered verification run.
+#
+# Python 3.14 was used locally. PyTorch wheels are distributed from the CUDA
+# index; install them first (adjust cu126 to your CUDA runtime):
+#
+#   pip install torch==2.14.1+cu126 torchvision==0.29.1+cu126 \
+#       --index-url https://download.pytorch.org/whl/cu126
+#
+# CPU-only machines can install plain `torch` / `torchvision` instead; both
+# models fall back to CPU automatically.
+
+torch==2.14.1+cu126
+torchvision==0.29.1+cu126
+transformers==5.27.1
+safetensors==0.8.0
+
+streamlit==1.57.0
+plotly==6.9.0
+pandas==3.0.1
+numpy==2.4.2
+scikit-learn==1.8.0
+pillow==12.1.1
+
+reportlab==4.4.2
+psutil==7.2.2
+
+# Test tooling
+pytest==9.1.1
+
+# Optional: render PDF pages for visual checks (not required by the app)
+# pypdfium2==5.0.0
