@@ -24,6 +24,10 @@ inject_styles()
 state.init_state()
 state.apply_pending_nav()
 
+# Large checkpoints are fetched once per container (see utils/weights.py). This is a
+# no-op when the artifacts are already on disk.
+weights = state.bootstrap_weights()
+
 BRAND = """
 <div class="sidebar-brand">
   <div class="sidebar-mark">
@@ -65,6 +69,8 @@ with st.sidebar:
         unsafe_allow_html=True,
     )
     st.caption("Colour photographs only · radiographs out of scope")
+    if weights.get("status") == "unavailable":
+        st.caption("⚠️ Language model unavailable on this instance · retry on Technical Information")
     st.caption(f"v{config.APP_VERSION} · research prototype")
 
 PAGES[st.session_state["nav"]]()

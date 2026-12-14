@@ -25,7 +25,12 @@ CACHE_DIR = PROJECT_PARENT / ".cache"
 
 for _d in (ARTIFACTS_DIR, CV_ARTIFACT_DIR, NLP_ARTIFACT_DIR, MULTIMODAL_ARTIFACT_DIR,
            REPORTS_DIR, CACHE_DIR):
-    _d.mkdir(parents=True, exist_ok=True)
+    try:
+        _d.mkdir(parents=True, exist_ok=True)
+    except OSError:
+        # A read-only checkout must not stop the import; the affected feature
+        # reports the problem instead of the whole app failing to start.
+        pass
 
 # Keep every Hugging Face download inside the permitted project directory.
 os.environ.setdefault("HF_HOME", str(CACHE_DIR / "huggingface"))
@@ -65,6 +70,19 @@ NLP_HISTORY_PATH = NLP_ARTIFACT_DIR / "training_history.json"
 NLP_BASE_MODEL = "microsoft/BiomedNLP-BiomedBERT-base-uncased-abstract"
 NLP_MAX_LEN = 512
 NLP_THRESHOLD_GRID = tuple(round(0.10 + 0.05 * i, 2) for i in range(17))  # 0.10 .. 0.90
+
+# The float16 export of the classifier is 209 MB, above GitHub's 100 MB tracked-file
+# limit, so it is published as a GitHub Release asset and downloaded once at start-up.
+# `DENTIVUE_NLP_WEIGHTS_URL` overrides the source (used by the test-suite).
+NLP_WEIGHTS_FILE = "model.safetensors"
+NLP_WEIGHTS_URL = os.environ.get(
+    "DENTIVUE_NLP_WEIGHTS_URL",
+    "https://github.com/omaralboghdady/dental-anamolies-detection-and-reporting/"
+    "releases/download/nlp-model-v1/model.safetensors",
+)
+NLP_WEIGHTS_SHA256 = "9bf0d24dfa8733349a15d4a71731878c6e610699065f5ef1d89d729110472b67"
+NLP_WEIGHTS_BYTES = 219004814
+NLP_WEIGHTS_FLOAT16 = True
 
 # ---------------------------------------------------------------------------
 # UI

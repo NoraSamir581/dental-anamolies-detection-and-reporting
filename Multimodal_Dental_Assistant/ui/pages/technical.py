@@ -256,7 +256,7 @@ def render() -> None:
             "RAM": f"{info.get('ram_gb', '—')} GB",
         }), unsafe_allow_html=True)
 
-        C.section("Artifacts and paths", "All inside E:\\Dental_Project")
+        C.section("Artifacts and paths", "Resolved from the project directory")
         st.markdown(C.kv_list({
             "Project root": str(config.PROJECT_ROOT),
             "CV artifacts": str(config.CV_ARTIFACT_DIR),
@@ -267,6 +267,23 @@ def render() -> None:
             "Visit weights SHA-256": (cv["visit_level"].get("weights_sha256") or "—")[:32] + "…",
             "NLP weights SHA-256": (nlp.get("weights_sha256") or "—")[:32] + "…",
         }), unsafe_allow_html=True)
+
+        C.section("Model weights", "How the checkpoints reached this instance")
+        weights = state.weights_report()
+        w_status = (weights.get("status") or "not checked").capitalize()
+        st.markdown(C.kv_list({
+            "Bootstrap status": w_status,
+            "Source": weights.get("source") or "—",
+            "Size": f"{(weights.get('bytes') or 0) / 1e6:.1f} MB" if weights.get("bytes") else "—",
+            "Integrity": "SHA-256 verified" if weights.get("verified") else "local artifact (not re-verified)",
+            "Download URL": config.NLP_WEIGHTS_URL,
+        }), unsafe_allow_html=True)
+        if weights.get("status") == "unavailable":
+            C.alert("warn", weights.get("detail") or "The checkpoint could not be fetched.",
+                    title="Language-model weights unavailable")
+            if st.button("Retry weight download"):
+                state.retry_weights()
+                st.rerun()
 
         C.section("Known limitations", "Documented, not hidden")
         for item in [

@@ -169,8 +169,8 @@ def render() -> None:
                 )
 
         if not nlp_ready:
-            C.alert("warn", "The BiomedBERT model is not exported yet; note analysis is disabled "
-                             "until training finishes.", title="Language model pending")
+            C.alert("warn", "The BiomedBERT checkpoint is not available on this instance; "
+                             "note analysis is disabled.", title="Language model unavailable")
 
     structured_payload = None
     if mode == "Structured sections" and any(str(v or "").strip() for v in structured.values()):

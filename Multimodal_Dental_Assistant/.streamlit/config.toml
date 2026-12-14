@@ -1,0 +1,23 @@
+# Streamlit configuration for the Dentivue app.
+# Kept in both the app folder and the repository root so the layout works whether
+# Streamlit is started from here or from a hosted deployment.
+[server]
+headless = true
+fileWatcherType = "none"
+maxUploadSize = 20
+enableXsrfProtection = true
+
+[browser]
+gatherUsageStats = false
+
+[client]
+toolbarMode = "minimal"
+showErrorDetails = "full"
+
+[theme]
+base = "light"
+primaryColor = "#2A9D8F"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F4FAF9"
+textColor = "#12262B"
+font = "sans serif"

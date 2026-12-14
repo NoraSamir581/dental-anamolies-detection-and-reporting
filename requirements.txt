@@ -1,0 +1,23 @@
+# Dependencies for the Streamlit Community Cloud deployment of
+# Multimodal_Dental_Assistant (main file: Multimodal_Dental_Assistant/app.py).
+#
+# Cloud builds run on x86-64 Linux without a GPU, so PyTorch is installed from the
+# CPU-only wheel index (a quarter of the size of the default CUDA wheel and no CUDA
+# runtime in memory). The app falls back to CPU automatically.
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch==2.14.1+cpu
+torchvision==0.29.1+cpu
+
+transformers==5.27.1
+safetensors==0.8.0
+
+streamlit==1.57.0
+plotly==6.9.0
+pandas==3.0.1
+numpy==2.4.2
+scikit-learn==1.8.0
+pillow==12.1.1
+
+reportlab==4.4.2
+psutil==7.2.2

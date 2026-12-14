@@ -11,12 +11,22 @@ __pycache__/
 .cache/
 artifacts/**/_best_state.pt
 
-# Large model weights are distributed separately:
-#   artifacts/cv/*.pt              (original CV checkpoints)
-#   artifacts/nlp/model/           (exported BiomedBERT + tokenizer)
-# See README.md and FINAL_SUMMARY.md for hashes and reproduction commands.
-artifacts/cv/*.pt
-artifacts/nlp/model/
+# Both CV checkpoints (44.8 MB each) are tracked: GitHub accepts them and the hosted
+# app needs them on a fresh clone.
+#
+# The language-model checkpoint is 209 MB in float16, which is above GitHub's 100 MB
+# tracked-file limit. It is published as a GitHub Release asset and fetched once at
+# start-up by utils/weights.py. The tokenizer, config.json and every metric file are
+# tracked, so the checkpoint is the only runtime download.
+artifacts/nlp/model/*.safetensors
+artifacts/nlp/model/*.bin
+artifacts/nlp/model/*.pt
+artifacts/nlp/model/*.part
+artifacts/nlp/model/*.lock
+artifacts/nlp/model/*.weights.json
+
+# float16 export produced by `python -m nlp.export_fp16` (published as a release asset)
+artifacts/nlp/model_fp16/
 
 # Generated report bundles
 reports/*

@@ -41,6 +41,7 @@ def init_state() -> None:
         "result": None,
         "report_bundle": None,
         "status_snapshot": None,
+        "weights_report": None,
     }
     for key, value in defaults.items():
         if key not in st.session_state:
@@ -197,7 +198,46 @@ def status_snapshot(refresh: bool = False) -> dict:
 
 
 def refresh_status() -> dict:
+    retry_weights()
     get_cv_service()._status_cache = None
     get_nlp_service().refresh()
     st.session_state["status_snapshot"] = None
     return status_snapshot(refresh=True)
+
+
+# --------------------------------------------------------------------------- weights
+@st.cache_resource(show_spinner=False)
+def _weights_bootstrap() -> dict:
+    """Fetch the language-model checkpoint once per running container."""
+    from utils.weights import WeightsUnavailable, ensure_nlp_weights
+
+    try:
+        return ensure_nlp_weights()
+    except WeightsUnavailable as exc:
+        return {"status": "unavailable", "detail": str(exc)}
+    except Exception as exc:  # never let the bootstrap take the app down
+        return {"status": "unavailable", "detail": f"{type(exc).__name__}: {exc}"}
+
+
+def bootstrap_weights() -> dict:
+    """Return the cached bootstrap report, downloading only when needed."""
+    from utils.weights import weights_path
+
+    if weights_path().exists():
+        report = _weights_bootstrap()
+    else:
+        with st.spinner(
+            "Preparing the language model (one-time download, about 209 MB)…"
+        ):
+            report = _weights_bootstrap()
+    st.session_state["weights_report"] = report
+    return report
+
+
+def retry_weights() -> dict:
+    _weights_bootstrap.clear()
+    return bootstrap_weights()
+
+
+def weights_report() -> dict:
+    return st.session_state.get("weights_report") or {}

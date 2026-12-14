@@ -47,9 +47,9 @@ def render() -> None:
         {"label": "Vision model", "value": "Ready" if cv_ready else "Unavailable",
          "sub": (f"ResNet18 · 11 labels · macro AUROC {cv_auroc:.3f}" if cv_auroc else "Checkpoint not found"),
          "icon": "image", "tone": "green" if cv_ready else "red"},
-        {"label": "Language model", "value": "Ready" if nlp_ready else "Not exported",
+        {"label": "Language model", "value": "Ready" if nlp_ready else "Unavailable",
          "sub": (f"BiomedBERT · micro F1 {nlp_test.get('micro_f1', 0):.3f}" if nlp_test
-                 else "Train with nlp.training to enable"),
+                 else "Checkpoint could not be prepared"),
          "icon": "note", "tone": "green" if nlp_ready else "amber"},
         {"label": "Fusion layer", "value": "Decision-level",
          "sub": "12 clinical families · no fused score",
@@ -63,10 +63,11 @@ def render() -> None:
     if not nlp_ready:
         C.alert(
             "warn",
-            "The BiomedBERT checkpoint is not available yet. The vision and fusion sections work, "
-            "but clinical-note predictions require the exported NLP artifact. The exact training "
-            "command is shown on the Technical Information page.",
-            title="Language model pending",
+            "The BiomedBERT checkpoint is not available on this instance, so clinical-note "
+            "predictions are disabled. The vision and fusion sections keep working. Retry the "
+            "download from Technical Information, or regenerate the checkpoint locally with "
+            "`python -m nlp.training --force`.",
+            title="Language model unavailable",
         )
     if not cv_ready:
         C.alert(
