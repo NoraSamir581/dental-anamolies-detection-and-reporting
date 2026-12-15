@@ -1,4 +1,4 @@
-# FINAL_SUMMARY.md
+﻿# FINAL_SUMMARY.md
 
 **Project:** Dentivue — Multimodal Dental Assistant
 **Delivered:** 2026-12-13
@@ -31,7 +31,7 @@ Build a complete, real, working multimodal dental assistant from the supplied CV
 | Fusion | Decision-level label-family integration, no invented confidence | Complete |
 | App | Seven sections, custom CSS, sidebar navigation, local processing | Complete |
 | Reports | PDF (ReportLab), JSON, Markdown, saved bundles | Complete |
-| Tests | Pytest suite covering CV, NLP, fusion, reports, pipeline, deployment, Streamlit | Complete (96 passed) |
+| Tests | Pytest suite covering CV, NLP, fusion, reports, pipeline, deployment, Streamlit | Complete (97 passed) |
 | Deployment | CPU-only cloud packaging, one-time checkpoint download, `DEPLOY.md` | Complete |
 | Docs | README, FINAL_SUMMARY, TEST_REPORT, PROJECT_AUDIT, requirements | Complete |
 
@@ -175,7 +175,7 @@ Grad-CAM binary payloads are excluded from JSON; only metadata and availability 
 | Scope blocking for radiograph-like input | Pass |
 | Report generation (JSON/Markdown/PDF) | Pass, 3-page PDF inspected |
 | Streamlit launch | Pass, all seven sections render |
-| Full pytest suite | Pass — 96 passed |
+| Full pytest suite | Pass — 97 passed |
 
 See `TEST_REPORT.md` for exact commands and captured output.
 
@@ -256,3 +256,4 @@ python -m cv.training --verify       # verify CV artifacts (or scripts\verify_cv
 - The original CV inference module is vendored unchanged.
 - No original file was deleted, renamed, moved, or overwritten.
 - All new code, artifacts, and reports live under `Multimodal_Dental_Assistant/`.
+

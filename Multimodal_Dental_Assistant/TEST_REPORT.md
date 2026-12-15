@@ -1,4 +1,4 @@
-# TEST_REPORT.md
+﻿# TEST_REPORT.md
 
 **Project:** Dentivue — Multimodal Dental Assistant
 **Location:** `E:\Dental_Project\Multimodal_Dental_Assistant`
@@ -16,9 +16,9 @@ transformers 5.27.1, streamlit 1.57.0
 
 | Check | Command | Result |
 |---|---|---|
-| Full test suite, run 1 | `python -m pytest -q` | **96 passed** in 36.43 s |
-| Full test suite, run 2 | `python -m pytest -q` | **96 passed** in 33.50 s |
-| Full test suite, run 3 | `python -m pytest -q` | **96 passed** in 32.14 s |
+| Full test suite, run 1 | `python -m pytest -q` | **97 passed** in 32.36 s |
+| Full test suite, run 2 | `python -m pytest -q` | **97 passed** in 32.80 s |
+| Full test suite, run 3 | `python -m pytest -q` | **97 passed** in 32.39 s |
 | CV artifact verification | `scripts\verify_cv.cmd` | All files present, both checkpoints load, thresholds complete |
 | Streamlit server (local) | `python -m streamlit run app.py` | Started; all seven sections render without exceptions |
 | Live AppTest with real models | seed inputs → click Run | CV + NLP + fusion + report downloads all produced |
@@ -26,9 +26,9 @@ transformers 5.27.1, streamlit 1.57.0
 | Real GitHub release download | 4 parts from `nlp-model-v1` | Downloaded, per-part and assembled hash verified, float16 load, prediction, AppTest |
 | Degraded start (download blocked) | simulated cloud checkout | App starts with 0 exceptions, language model reported unavailable |
 
-No skips remain. `96 tests collected` and `96 passed` in three consecutive runs.
+No skips remain. `97 tests collected` and `97 passed` in three consecutive runs.
 
-### Test inventory (96)
+### Test inventory (97)
 
 | Module | Tests | Scope |
 |---|---:|---|
@@ -39,7 +39,7 @@ No skips remain. `96 tests collected` and `96 passed` in three consecutive runs.
 | `tests/test_report.py` | 11 | JSON schema, Markdown, PDF build, heatmap stripping, section numbering |
 | `tests/test_pipeline.py` | 6 | end-to-end orchestration, input accounting, error tolerance |
 | `tests/test_weights.py` | 14 | single-file download, 4-part download/assembly, per-part and full SHA-256, size checks, cache marker, lock cleanup, failure paths, split tool round-trip, safetensors dtype parsing |
-| `tests/test_streamlit.py` | 13 | app startup, seven-section navigation, empty-state rendering |
+| `tests/test_streamlit.py` | 14 | app startup, root entry-point shim, seven-section navigation, empty-state rendering |
 | `tests/test_streamlit_flow.py` | 5 | populated-state rendering, findings, Grad-CAM, fusion cards, downloads |
 
 ---
@@ -50,13 +50,13 @@ No skips remain. `96 tests collected` and `96 passed` in three consecutive runs.
 $ python -m pytest -q
 ........................................................................ [ 75%]
 ........................                                                 [100%]
-96 passed in 36.43s
+97 passed in 32.36s
 
 $ python -m pytest -q
-96 passed in 33.50s
+97 passed in 32.80s
 
 $ python -m pytest -q
-96 passed in 32.14s
+97 passed in 32.39s
 ```
 
 ---
@@ -343,6 +343,13 @@ were removed afterwards, and the Technical Information page reports
    `verified: False / local artifact` when they differ (seen live: fp32 export →
    `verified: False`, release asset → `verified: True`).
 
+9. **Streamlit Cloud installed the CUDA wheels.** The platform looks for `requirements.txt` in the
+   directory of the entrypoint *before* the repository root, so the hosted build read
+   `Multimodal_Dental_Assistant/requirements.txt` — which still pinned `torch==2.14.1+cu126` with
+   the CUDA index. On a GPU-less container that pulls ~3 GB of CUDA libraries and the app goes
+   down. Both requirements files are now CPU-only (the GPU build is documented as an optional
+   local step), and `packages.txt` is mirrored next to the entrypoint as well.
+
 ---
 
 ## 9. Preservation check
@@ -350,3 +357,4 @@ were removed afterwards, and the Technical Information page reports
 `E:\Dental_Project\Original_Project` is byte-for-byte identical to the supplied project.
 All 20 non-transient files hash-identical; only `__pycache__` bytecode files differ.
 No original file was deleted, renamed, moved or overwritten.
+

@@ -1,4 +1,4 @@
-# Dentivue — Multimodal Dental Assistant
+﻿# Dentivue — Multimodal Dental Assistant
 
 A local, research-grade assistant that reads **colour dental photographs** with a trained
 ResNet18 vision model, reads **clinical notes** with a fine-tuned BiomedBERT classifier, and
@@ -271,7 +271,7 @@ python -m pytest -q
 The suite covers preprocessing contracts, CV loading/inference/scope/Grad-CAM, fusion logic, report
 and PDF generation, end-to-end pipelines with real photographs, the deployment weight bootstrap
 (download, hash verification, cache marker, failure paths) and Streamlit startup/navigation plus
-populated-state rendering. **96 tests**, all passing; see `TEST_REPORT.md` for the executed results.
+populated-state rendering. **97 tests**, all passing; see `TEST_REPORT.md` for the executed results.
 
 ---
 
@@ -311,3 +311,4 @@ populated-state rendering. **96 tests**, all passing; see `TEST_REPORT.md` for t
   `cv/original_dental_cv_module.py`, with `cv/original_cv_data.py` for its optional data helpers.
 - All new code, artifacts and reports live under `Multimodal_Dental_Assistant/`.
 - No original file was deleted, renamed, moved or overwritten.
+
