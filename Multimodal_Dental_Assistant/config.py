@@ -72,13 +72,30 @@ NLP_MAX_LEN = 512
 NLP_THRESHOLD_GRID = tuple(round(0.10 + 0.05 * i, 2) for i in range(17))  # 0.10 .. 0.90
 
 # The float16 export of the classifier is 209 MB, above GitHub's 100 MB tracked-file
-# limit, so it is published as a GitHub Release asset and downloaded once at start-up.
-# `DENTIVUE_NLP_WEIGHTS_URL` overrides the source (used by the test-suite).
+# limit, so it is published as GitHub Release assets and downloaded once at start-up.
+#
+# The uplink used to publish this project cannot hold a single 219 MB upload open for
+# long enough (GitHub closes the request after ~25-30 min), so the checkpoint is split
+# into four parts of ~54.7 MB. Each part is verified on its own, then the four are
+# concatenated and the assembled file is verified against the full SHA-256 below.
 NLP_WEIGHTS_FILE = "model.safetensors"
-NLP_WEIGHTS_URL = os.environ.get(
-    "DENTIVUE_NLP_WEIGHTS_URL",
+NLP_WEIGHTS_RELEASE_URL = (
     "https://github.com/omaralboghdady/dental-anamolies-detection-and-reporting/"
-    "releases/download/nlp-model-v1/model.safetensors",
+    "releases/download/nlp-model-v1"
+)
+# `DENTIVUE_NLP_WEIGHTS_URL` points at a single-file source instead (used by the
+# tests and by air-gapped mirrors); when it is set the parts below are ignored.
+NLP_WEIGHTS_OVERRIDE_URL = os.environ.get("DENTIVUE_NLP_WEIGHTS_URL") or None
+NLP_WEIGHTS_URL = NLP_WEIGHTS_OVERRIDE_URL or NLP_WEIGHTS_RELEASE_URL
+NLP_WEIGHTS_PARTS = (
+    {"name": "model.safetensors.part0", "bytes": 54751204,
+     "sha256": "30fde9d457d572a58b0774c90784281df06e9cfdaf5501bf53786eba02f108c7"},
+    {"name": "model.safetensors.part1", "bytes": 54751204,
+     "sha256": "b76498b16cce9259205f8612af949bcd9da479bdbdab24d41c73834a090c59a7"},
+    {"name": "model.safetensors.part2", "bytes": 54751204,
+     "sha256": "f11ccc3823b63a0038d54003a8c80ee618f83097af32c873e4ee938680fff46b"},
+    {"name": "model.safetensors.part3", "bytes": 54751202,
+     "sha256": "de7725b52610afda0d35c4fd51708daee2148a06878a0989bc345d55e728faf6"},
 )
 NLP_WEIGHTS_SHA256 = "9bf0d24dfa8733349a15d4a71731878c6e610699065f5ef1d89d729110472b67"
 NLP_WEIGHTS_BYTES = 219004814

@@ -108,7 +108,124 @@ def test_plausibly_sized_local_artifact_is_kept(tmp_path):
 
 def test_shipped_config_points_at_a_release_asset():
     assert config.NLP_WEIGHTS_FILE == "model.safetensors"
-    assert config.NLP_WEIGHTS_URL.startswith("https://github.com/")
-    assert "/releases/download/" in config.NLP_WEIGHTS_URL
+    assert config.NLP_WEIGHTS_RELEASE_URL.startswith("https://github.com/")
+    assert "/releases/download/" in config.NLP_WEIGHTS_RELEASE_URL
     assert len(config.NLP_WEIGHTS_SHA256) == 64
     assert config.NLP_WEIGHTS_BYTES > 100_000_000
+
+
+def test_shipped_parts_tile_the_full_checkpoint():
+    parts = list(config.NLP_WEIGHTS_PARTS)
+    assert len(parts) == 4
+    assert [p["name"] for p in parts] == [
+        "model.safetensors.part0", "model.safetensors.part1",
+        "model.safetensors.part2", "model.safetensors.part3",
+    ]
+    assert sum(p["bytes"] for p in parts) == config.NLP_WEIGHTS_BYTES
+    assert all(len(p["sha256"]) == 64 for p in parts)
+    assert len({p["sha256"] for p in parts}) == len(parts)
+
+
+def _split_payload(tmp_path, sizes=(4096, 4096, 2048)):
+    source = _make_payload(tmp_path / "release" / "full.bin", sum(sizes))
+    data = source.read_bytes()
+    specs, parts_dir = [], tmp_path / "release"
+    offset = 0
+    for index, size in enumerate(sizes):
+        chunk = data[offset:offset + size]
+        offset += size
+        name = f"model.safetensors.part{index}"
+        (parts_dir / name).write_bytes(chunk)
+        specs.append({"name": name, "bytes": len(chunk),
+                      "sha256": W.sha256_file(parts_dir / name)})
+    digest = W.sha256_file(source)
+    return parts_dir, specs, digest, data
+
+
+def test_multipart_download_assembles_and_verifies(tmp_path):
+    parts_dir, specs, digest, data = _split_payload(tmp_path)
+    target = tmp_path / "target" / "model.safetensors"
+
+    report = W.ensure_nlp_weights(
+        url=parts_dir.as_uri(),
+        parts=specs,
+        target=target,
+        expected_sha256=digest,
+        expected_bytes=len(data),
+    )
+
+    assert report["status"] == "downloaded"
+    assert report["verified"] is True
+    assert report["sha256"] == digest
+    assert target.read_bytes() == data
+    assert not (target.parent / "model.safetensors.parts").exists()
+    assert not (target.parent / "model.safetensors.part").exists()
+    assert not (target.parent / "model.safetensors.lock").exists()
+    assert W.marker_path(target).exists()
+
+
+def test_multipart_cached_checkpoint_skips_the_network(tmp_path):
+    parts_dir, specs, digest, data = _split_payload(tmp_path)
+    target = tmp_path / "target" / "model.safetensors"
+
+    first = W.ensure_nlp_weights(url=parts_dir.as_uri(), parts=specs, target=target,
+                                 expected_sha256=digest, expected_bytes=len(data))
+    assert first["status"] == "downloaded"
+
+    second = W.ensure_nlp_weights(url="http://127.0.0.1:1/unreachable", parts=specs,
+                                  target=target, expected_sha256=digest,
+                                  expected_bytes=len(data))
+    assert second["status"] == "present"
+    assert second["verified"] is True
+    assert second["sha256"] == digest
+
+
+def test_multipart_corrupt_part_leaves_no_checkpoint(tmp_path):
+    parts_dir, specs, digest, data = _split_payload(tmp_path)
+    (parts_dir / specs[1]["name"]).write_bytes(b"\x00" * specs[1]["bytes"])
+    target = tmp_path / "target" / "model.safetensors"
+
+    with pytest.raises(W.WeightsUnavailable, match="part1"):
+        W.ensure_nlp_weights(url=parts_dir.as_uri(), parts=specs, target=target,
+                             expected_sha256=digest, expected_bytes=len(data))
+
+    assert not target.exists()
+    assert not (target.parent / "model.safetensors.part").exists()
+    assert not (target.parent / "model.safetensors.parts").exists()
+    assert not (target.parent / "model.safetensors.lock").exists()
+
+
+def test_multipart_assembled_hash_mismatch_leaves_no_checkpoint(tmp_path):
+    parts_dir, specs, digest, data = _split_payload(tmp_path)
+    target = tmp_path / "target" / "model.safetensors"
+
+    with pytest.raises(W.WeightsUnavailable, match="SHA-256"):
+        W.ensure_nlp_weights(url=parts_dir.as_uri(), parts=specs, target=target,
+                             expected_sha256="0" * 64, expected_bytes=len(data))
+
+    assert not target.exists()
+    assert not (target.parent / "model.safetensors.part").exists()
+    assert not (target.parent / "model.safetensors.parts").exists()
+
+
+def test_split_asset_round_trips_through_the_bootstrap(tmp_path):
+    from nlp import split_asset
+
+    source = _make_payload(tmp_path / "model.safetensors", 4096 * 3)
+    report = split_asset.split(source, tmp_path / "parts", 3)
+
+    assert report["assembled_bytes"] == source.stat().st_size
+    assert sum(p["bytes"] for p in report["parts"]) == source.stat().st_size
+
+    target = tmp_path / "target" / "model.safetensors"
+    result = W.ensure_nlp_weights(
+        url=(tmp_path / "parts").as_uri(),
+        parts=report["parts"],
+        target=target,
+        expected_sha256=report["assembled_sha256"],
+        expected_bytes=report["assembled_bytes"],
+    )
+
+    assert result["status"] == "downloaded"
+    assert result["sha256"] == report["assembled_sha256"]
+    assert target.read_bytes() == source.read_bytes()

@@ -2,7 +2,7 @@
 
 **Project:** Dentivue — Multimodal Dental Assistant
 **Location:** `E:\Dental_Project\Multimodal_Dental_Assistant`
-**Test date:** 2026-12-13 / 2026-12-14
+**Test date:** 2026-12-13 … 2026-12-14 (local), plus the deployment verification of 2026-12-14
 **Runner:** `python -m pytest -q` (pytest 9.1.1, Python 3.14.0)
 **Environment:** Windows 11, CUDA Quadro T1000 (4.29 GB), torch 2.14.1+cu126,
 transformers 5.27.1, streamlit 1.57.0
@@ -16,16 +16,19 @@ transformers 5.27.1, streamlit 1.57.0
 
 | Check | Command | Result |
 |---|---|---|
-| Full test suite, run 1 | `python -m pytest -q` | **82 passed** in 35.51 s |
-| Full test suite, run 2 | `python -m pytest -q` | **82 passed** in 34.81 s |
-| Full test suite, run 3 (final) | `python -m pytest -q` | **82 passed** in 38.99 s |
-| CV artifact verification | `scripts\verify_cv.cmd` | **All files present, both checkpoints load, thresholds complete** |
-| Streamlit server | `python -m streamlit run app.py` | Started; all seven sections render without exceptions |
+| Full test suite, run 1 | `python -m pytest -q` | **96 passed** in 36.43 s |
+| Full test suite, run 2 | `python -m pytest -q` | **96 passed** in 33.50 s |
+| Full test suite, run 3 | `python -m pytest -q` | **96 passed** in 32.14 s |
+| CV artifact verification | `scripts\verify_cv.cmd` | All files present, both checkpoints load, thresholds complete |
+| Streamlit server (local) | `python -m streamlit run app.py` | Started; all seven sections render without exceptions |
 | Live AppTest with real models | seed inputs → click Run | CV + NLP + fusion + report downloads all produced |
+| Cold start without NLP weights | simulated cloud checkout | Checkpoint downloaded, verified, loaded as float16, real prediction returned |
+| Real GitHub release download | 4 parts from `nlp-model-v1` | Downloaded, per-part and assembled hash verified, float16 load, prediction, AppTest |
+| Degraded start (download blocked) | simulated cloud checkout | App starts with 0 exceptions, language model reported unavailable |
 
-No skips remain. `82 tests collected` and `82 passed` in three consecutive runs.
+No skips remain. `96 tests collected` and `96 passed` in three consecutive runs.
 
-### Test inventory (82)
+### Test inventory (96)
 
 | Module | Tests | Scope |
 |---|---:|---|
@@ -35,25 +38,25 @@ No skips remain. `82 tests collected` and `82 passed` in three consecutive runs.
 | `tests/test_fusion.py` | 11 | family mapping, corroboration, one-sided evidence, negation, no fused score |
 | `tests/test_report.py` | 11 | JSON schema, Markdown, PDF build, heatmap stripping, section numbering |
 | `tests/test_pipeline.py` | 6 | end-to-end orchestration, input accounting, error tolerance |
+| `tests/test_weights.py` | 14 | single-file download, 4-part download/assembly, per-part and full SHA-256, size checks, cache marker, lock cleanup, failure paths, split tool round-trip, safetensors dtype parsing |
 | `tests/test_streamlit.py` | 13 | app startup, seven-section navigation, empty-state rendering |
 | `tests/test_streamlit_flow.py` | 5 | populated-state rendering, findings, Grad-CAM, fusion cards, downloads |
 
 ---
 
-## 2. Full-suite output (final run)
+## 2. Full-suite output (final three runs)
 
 ```
 $ python -m pytest -q
-........................................................................ [ 87%]
-..........                                                               [100%]
-82 passed in 38.99s
-```
+........................................................................ [ 75%]
+........................                                                 [100%]
+96 passed in 36.43s
 
-The two earlier runs were:
+$ python -m pytest -q
+96 passed in 33.50s
 
-```
-82 passed in 35.51s
-82 passed in 34.81s
+$ python -m pytest -q
+96 passed in 32.14s
 ```
 
 ---
@@ -206,7 +209,98 @@ This exercises the actual app code path with the real CV and NLP models, not syn
 
 ---
 
-## 7. Issues found during final verification and fixed
+## 7. Deployment verification
+
+The hosted target is Streamlit Community Cloud: CPU only, Python 3.12, 1 GB of guaranteed RAM,
+and a `git clone` of the public repository as the only input. Three scenarios were reproduced
+locally: two on a copy of the project that contains **no** language-model weights, and one against
+the real published GitHub release assets.
+
+### 7.1 Cold start (weights fetched and verified)
+
+```
+checkout has weights: False
+tracked model files: ['config.json', 'tokenizer.json', 'tokenizer_config.json']
+bootstrap: {'status': 'downloaded', 'bytes': 219004814,
+            'sha256': '9bf0d24dfa8733349a15d4a71731878c6e610699065f5ef1d89d729110472b67'}
+header dtype: F16
+status available: True
+findings: [('caries', 0.8562)]
+loaded dtype: torch.float16
+second call: present verified: True
+app exceptions: []
+weights report: {'status': 'present', 'bytes': 219004814, 'verified': True}
+```
+
+The second call was made with the source file renamed away, proving the cache marker — not the
+network — satisfied it.
+
+### 7.2 Degraded start (download blocked)
+
+```
+bootstrap error: Could not download the language-model checkpoint from
+                 http://127.0.0.1:9/unreachable-model after 1 attempt
+weights present: False
+app exceptions: []
+dashboard warning: True
+weights report: unavailable
+technical page exceptions: []
+technical shows weights section: True
+retry button: ['Retry weight download']
+```
+
+The vision path, the fusion layer and the report generator remain usable; the language model is
+reported as unavailable with a retry control.
+
+### 7.3 Float16 parity (why the hosted checkpoint is safe)
+
+`python -m nlp.export_fp16`, 12 clinical notes, all 11 labels, thresholds from validation:
+
+```
+bytes   219004814
+sha256  9bf0d24dfa8733349a15d4a71731878c6e610699065f5ef1d89d729110472b67
+max |delta| 0.003170   mean |delta| 0.000260
+threshold flips 0 / 132
+```
+
+Top label identical on 12/12 notes. Earlier exploratory check with a wider note set showed the
+same picture (max |Δ| 0.0032, 0 flips on 110 label decisions).
+
+### 7.4 Real published release assets (no URL override)
+
+The bootstrap was then run against the actual `nlp-model-v1` release, not a local stand-in. The
+release carries four parts because a single 219 MB upload always exceeded GitHub's ~25–30 min
+request limit on the available uplink (two attempts ended with HTTP 408).
+
+```
+checkout weights present: False
+url: https://github.com/omaralboghdady/dental-anamolies-detection-and-reporting/releases/download/nlp-model-v1
+expected bytes: 219004814
+status: downloaded
+bytes: 219004814 | expected: 219004814
+sha256: 9bf0d24dfa8733349a15d4a71731878c6e610699065f5ef1d89d729110472b67
+sha256 matches config: True
+verified: True | source: .../nlp-model-v1/model.safetensors.part0 ... model.safetensors.part3
+download+verify: 163.0s  (1.28 MB/s)
+header dtype: F16
+status available: True
+findings: [('caries', 0.8562)]
+loaded dtype: torch.float16
+app exceptions: []
+sidebar ready: True
+weights report: {'status': 'present', 'verified': True, 'bytes': 219004814}
+technical exceptions: []
+integrity line: True
+```
+
+Each of the four parts was verified against its own byte count and SHA-256 during the download; the
+concatenated file was then verified against the full SHA-256 above. The four parts and the lock file
+were removed afterwards, and the Technical Information page reports
+"SHA-256 matches the published release asset".
+
+---
+
+## 8. Issues found during verification and fixed
 
 1. **Digits-only note was accepted.** The guard checked the marker-laden model text
    (`sec_chief_complaint ... missing`) instead of the note content, so it never triggered.
@@ -214,7 +308,7 @@ This exercises the actual app code path with the real CV and NLP models, not syn
    now passes.
 
 2. **AppTest crash under Python 3.14.** The suite hit a Windows heap-corruption exception when
-   the NLP adapter was imported before Streamlit’s test runner thread. Reproduced in isolation,
+   the NLP adapter was imported before Streamlit's test runner thread. Reproduced in isolation,
    fixed by importing the lightweight `nlp.preprocessing` module eagerly in `nlp/__init__.py`
    while keeping the adapter lazy. Three consecutive full-suite runs are now stable.
 
@@ -222,12 +316,36 @@ This exercises the actual app code path with the real CV and NLP models, not syn
    label above threshold on a hand-written note. The test now checks threshold consistency
    instead of forcing a positive; this is a test-quality fix, not a model change.
 
-4. **Empty-label Streamlit warnings** (from earlier work) are gone; the server log shows no new
+4. **`file://` downloads reported a false HTTP failure.** `urllib`'s response for a local file
+   has `status = None`, which the first version treated as an error, and then read a
+   non-existent `reason` attribute. Caught by `tests/test_weights.py::test_download_verifies_and_promotes`;
+   the status check now accepts `None` and raises its own message for real HTTP errors.
+
+5. **Transformers silently upcasts a float16 checkpoint.** `from_pretrained(dir)` returned
+   `float32` parameters from a `F16` safetensors file, so the memory saving would have been lost
+   while the download stayed 209 MB. The adapter now reads the safetensors header
+   (`utils.weights.safetensors_dtype`) and passes `dtype=torch.float16` when the file is stored
+   as `F16`. Verified: `loaded dtype: torch.float16`.
+
+6. **Empty-label Streamlit warnings** (from earlier work) are gone; the server log shows no new
    `label got an empty value` warnings after the fix.
+
+7. **A single 219 MB release upload could not complete.** Two attempts ended with HTTP 408 after
+   ~26 minutes (83 KB/s, 132 MB sent) because GitHub closes the request. The checkpoint is now
+   published as four parts of ~54.7 MB, each hashed on its own
+   (`python -m nlp.split_asset`), and the bootstrap verifies every part before assembling them.
+   The real download was then verified end-to-end (§7.4).
+
+8. **The cache marker claimed integrity it had not checked.** A checkpoint whose marker matched
+   was reported as `verified: True` regardless of which file it was, so the Technical page could
+   call the local float32 export "SHA-256 verified" against the release hash. The marker path now
+   compares the recorded hash with the published SHA-256 and reports
+   `verified: False / local artifact` when they differ (seen live: fp32 export →
+   `verified: False`, release asset → `verified: True`).
 
 ---
 
-## 8. Preservation check
+## 9. Preservation check
 
 `E:\Dental_Project\Original_Project` is byte-for-byte identical to the supplied project.
 All 20 non-transient files hash-identical; only `__pycache__` bytecode files differ.

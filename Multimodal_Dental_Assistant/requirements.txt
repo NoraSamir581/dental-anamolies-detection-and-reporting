@@ -10,6 +10,11 @@
 #
 # CPU-only machines can install plain `torch` / `torchvision` instead; both
 # models fall back to CPU automatically.
+#
+# Hosted deployment (Streamlit Community Cloud) uses the repository-root
+# requirements.txt instead, which pins the CPU-only wheels:
+#   torch==2.14.1+cpu, torchvision==0.29.1+cpu
+# See DEPLOY.md.
 
 torch==2.14.1+cu126
 torchvision==0.29.1+cu126

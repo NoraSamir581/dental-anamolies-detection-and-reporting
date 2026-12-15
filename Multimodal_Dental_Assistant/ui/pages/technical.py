@@ -275,8 +275,14 @@ def render() -> None:
             "Bootstrap status": w_status,
             "Source": weights.get("source") or "—",
             "Size": f"{(weights.get('bytes') or 0) / 1e6:.1f} MB" if weights.get("bytes") else "—",
-            "Integrity": "SHA-256 verified" if weights.get("verified") else "local artifact (not re-verified)",
+            "Integrity": ("SHA-256 matches the published release asset"
+                          if weights.get("verified")
+                          else "local checkpoint · hash recorded, not the published asset"),
             "Download URL": config.NLP_WEIGHTS_URL,
+            "Published as": (f"{len(config.NLP_WEIGHTS_PARTS)} release assets, "
+                             f"verified individually and as a whole"
+                             if not config.NLP_WEIGHTS_OVERRIDE_URL
+                             else "single file (override)"),
         }), unsafe_allow_html=True)
         if weights.get("status") == "unavailable":
             C.alert("warn", weights.get("detail") or "The checkpoint could not be fetched.",

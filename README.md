@@ -29,7 +29,8 @@ streamlit run Multimodal_Dental_Assistant/app.py
 
 **Deploy** — [`Multimodal_Dental_Assistant/DEPLOY.md`](Multimodal_Dental_Assistant/DEPLOY.md)
 documents the Streamlit Community Cloud setup (main file path, Python 3.12, the
-209 MB checkpoint that is fetched once from the `nlp-model-v1` release).
+209 MB checkpoint split into four parts of the `nlp-model-v1` release and verified
+part-by-part and as a whole before it is used).
 
 > Research and educational prototype. Model outputs are possible-finding summaries,
 > not diagnoses, and must not be used to make treatment decisions. The vision model

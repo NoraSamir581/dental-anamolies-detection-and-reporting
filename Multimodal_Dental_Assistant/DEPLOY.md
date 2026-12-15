@@ -8,7 +8,7 @@ uploaded by hand.
 | Application code | `Multimodal_Dental_Assistant/` | main file: `Multimodal_Dental_Assistant/app.py` |
 | CV checkpoints (2 × 44.8 MB) | `Multimodal_Dental_Assistant/artifacts/cv/*.pt` | tracked in git |
 | Language-model tokenizer + `config.json` | `Multimodal_Dental_Assistant/artifacts/nlp/model/` | tracked in git |
-| Language-model weights (209 MB, float16) | GitHub Release `nlp-model-v1` | downloaded once at start-up by `utils/weights.py` |
+| Language-model weights (209 MB, float16) | GitHub Release `nlp-model-v1`, four parts (`model.safetensors.part0` … `part3`) | downloaded once at start-up, each part verified, then the assembled file verified |
 | Python dependencies | `requirements.txt` (repository root) | CPU-only PyTorch wheel |
 | System packages | `packages.txt` (repository root) | `libgomp1` |
 | Streamlit settings | `.streamlit/config.toml` (root and app folder) | theme, upload limit |
@@ -36,13 +36,15 @@ Then:
 ## 2. What happens on the first page load
 
 1. Streamlit runs `app.py`, which calls `utils.weights.ensure_nlp_weights()`.
-2. The checkpoint is streamed from the release asset into
-   `Multimodal_Dental_Assistant/artifacts/nlp/model/model.safetensors`
-   (about 209 MB, usually 10–40 s) behind a spinner.
-3. The file is promoted only after its SHA-256
-   `9bf0d24dfa8733349a15d4a71731878c6e610699065f5ef1d89d729110472b67` and its exact
-   byte count match, so a dropped connection can never leave a corrupt checkpoint.
-4. A marker file (`.weights.json`) is written next to the checkpoint; later page
+2. The four release parts (`model.safetensors.part0` … `part3`, ≈ 54.7 MB each) are
+   streamed into `artifacts/nlp/model/model.safetensors.parts/`. Each part is checked
+   against its own byte count and SHA-256 as soon as it arrives.
+3. The verified parts are concatenated into `model.safetensors.part`, and that file is
+   promoted to `model.safetensors` only after its size (219,004,814 bytes) and full
+   SHA-256 `9bf0d24dfa8733349a15d4a71731878c6e610699065f5ef1d89d729110472b67` match.
+   The whole step takes about 15–20 s on the free tier behind a spinner; a dropped
+   connection can never leave a corrupt checkpoint, and the four parts are deleted.
+4. A marker file (`model.weights.json`) is written next to the checkpoint; later page
    loads and reruns skip the download and the hashing.
 
 If the download is impossible (egress blocked, GitHub down), the app still starts:
@@ -66,7 +68,7 @@ the local setup in two ways:
 - PyTorch comes from the CPU-only wheel index (`requirements.txt`), not the CUDA build.
 - The language model is the float16 export, loaded with `dtype=torch.float16`.
   Regression check against the float32 export on 12 clinical notes: max |Δscore| =
-  0.0024, no decision-threshold flips, identical top label on every note.
+  0.0032, no decision-threshold flips, identical top label on every note.
 
 ## 4. Verifying a deployment
 
@@ -101,11 +103,22 @@ git push origin main
 
 ```bash
 # 1. rebuild the float16 export (keeps the float32 file untouched)
-python -m nlp.export_fp16            # writes artifacts/nlp/model_fp16/
+python -m nlp.export_fp16            # writes artifacts/nlp/model_fp16/model.safetensors
 
-# 2. upload it as a new release asset, then update the two constants in config.py
-#      NLP_WEIGHTS_URL, NLP_WEIGHTS_SHA256, NLP_WEIGHTS_BYTES
+# 2. split it into the four release parts and print their hashes
+python -m nlp.split_asset            # writes artifacts/nlp/model_fp16/parts/
+                                     # and prints a ready-to-paste config.py snippet
+
+# 3. upload the parts as assets of the nlp-model-v1 release, e.g.
+#      gh release upload nlp-model-v1 artifacts/nlp/model_fp16/parts/* --clobber
+
+# 4. paste the printed NLP_WEIGHTS_PARTS / NLP_WEIGHTS_SHA256 / NLP_WEIGHTS_BYTES
+#    into config.py and commit. The next deployment downloads and verifies them.
 ```
+
+The split exists because GitHub closes an upload request after roughly 25–30 minutes;
+at the ~60–90 KB/s uplink available here a single 219 MB upload always timed out,
+while a 54.7 MB part completes in 12–16 minutes.
 
 ## 7. Troubleshooting
 

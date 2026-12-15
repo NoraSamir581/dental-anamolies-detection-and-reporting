@@ -17,10 +17,11 @@ Streamlit application with PDF, JSON and Markdown reports.
 |---|---|---|
 | Vision model — image level | Trained and evaluated on the original held-out split | `artifacts/cv/dental_image_model_resnet18.pt` |
 | Vision model — visit level | Trained and evaluated on the original held-out split | `artifacts/cv/dental_visit_model_resnet18.pt` |
-| Language model — BiomedBERT | Trained locally from the original notebook logic | `artifacts/nlp/model/` |
+| Language model — BiomedBERT | Trained locally from the original notebook logic | `artifacts/nlp/model/` (float16 weights fetched from release `nlp-model-v1`) |
 | Decision-level fusion | Implemented; explicitly unvalidated against adjudication | `multimodal/` |
 | Reports | JSON, Markdown, PDF | `report/` |
 | Application | Seven sections, custom CSS, local processing | `app.py`, `ui/` |
+| Hosted deployment | Streamlit Community Cloud, CPU-only, 1 GB RAM | `DEPLOY.md`, `utils/weights.py` |
 
 The original project is preserved byte-for-byte at `..\Original_Project` and was never modified.
 The delivered CV checkpoints are the original trained artifacts, copied unchanged. They were **not**
@@ -73,6 +74,19 @@ Or double-click `scripts\run_app.cmd`. The app opens at <http://localhost:8501>.
 
 The Hugging Face cache is redirected to `E:\Dental_Project\.cache\huggingface`; nothing is written
 outside the permitted project directory.
+
+### Hosted deployment
+
+`DEPLOY.md` documents the Streamlit Community Cloud setup in full. In short: the main file is
+`Multimodal_Dental_Assistant/app.py`, Python must be 3.12, dependencies come from the repository-root
+`requirements.txt` (CPU-only PyTorch wheels), and the 209 MB float16 language model is downloaded once
+at start-up from four assets of the `nlp-model-v1` GitHub Release (each part verified separately, then
+the assembled file verified against its full SHA-256). If that download is impossible the app still
+starts and reports the language model as unavailable.
+
+```text
+https://share.streamlit.io/deploy?repository=omaralboghdady/dental-anamolies-detection-and-reporting&branch=main&mainModule=Multimodal_Dental_Assistant/app.py
+```
 
 ---
 
@@ -253,8 +267,9 @@ python -m pytest -q
 ```
 
 The suite covers preprocessing contracts, CV loading/inference/scope/Grad-CAM, fusion logic, report
-and PDF generation, end-to-end pipelines with real photographs, and Streamlit startup/navigation plus
-populated-state rendering. See `TEST_REPORT.md` for the executed results.
+and PDF generation, end-to-end pipelines with real photographs, the deployment weight bootstrap
+(download, hash verification, cache marker, failure paths) and Streamlit startup/navigation plus
+populated-state rendering. **96 tests**, all passing; see `TEST_REPORT.md` for the executed results.
 
 ---
 
@@ -278,11 +293,12 @@ populated-state rendering. See `TEST_REPORT.md` for the executed results.
 
 | Symptom | Cause / fix |
 |---|---|
-| “Language model not exported” | Run `python -m nlp.training --force`; then press **Refresh model and artifact status**. |
+| “Language model unavailable” | The 209 MB float16 checkpoint is missing. Locally: `python -m nlp.training --force`. Hosted: Technical Information → **Retry weight download**, or create the `nlp-model-v1` release asset. |
 | Vision model unavailable | Restore `artifacts/cv/*.pt` and configs; check `python -m cv.training --verify`. |
 | CUDA out of memory | Close other GPU processes; the models fall back to CPU automatically only if CUDA is unavailable, not on OOM. |
 | Radiograph rejected | Expected: only colour photographs are within the verified training distribution. |
 | `use_container_width` warnings | Not used in this codebase; Streamlit 1.57 uses `width="stretch"`. |
+| Hosted app killed for memory | Check `DEPLOY.md` §3: CPU wheels + float16 checkpoint keep the peak near 850 MB of the 1 GB free tier. |
 
 ---
 

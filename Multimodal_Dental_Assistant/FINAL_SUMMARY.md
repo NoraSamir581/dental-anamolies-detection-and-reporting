@@ -31,7 +31,8 @@ Build a complete, real, working multimodal dental assistant from the supplied CV
 | Fusion | Decision-level label-family integration, no invented confidence | Complete |
 | App | Seven sections, custom CSS, sidebar navigation, local processing | Complete |
 | Reports | PDF (ReportLab), JSON, Markdown, saved bundles | Complete |
-| Tests | Pytest suite covering CV, NLP, fusion, reports, pipeline, Streamlit | Complete (82 passed) |
+| Tests | Pytest suite covering CV, NLP, fusion, reports, pipeline, deployment, Streamlit | Complete (96 passed) |
+| Deployment | CPU-only cloud packaging, one-time checkpoint download, `DEPLOY.md` | Complete |
 | Docs | README, FINAL_SUMMARY, TEST_REPORT, PROJECT_AUDIT, requirements | Complete |
 
 ---
@@ -174,13 +175,55 @@ Grad-CAM binary payloads are excluded from JSON; only metadata and availability 
 | Scope blocking for radiograph-like input | Pass |
 | Report generation (JSON/Markdown/PDF) | Pass, 3-page PDF inspected |
 | Streamlit launch | Pass, all seven sections render |
-| Full pytest suite | Pass — 82 passed, twice in a row |
+| Full pytest suite | Pass — 96 passed |
 
 See `TEST_REPORT.md` for exact commands and captured output.
 
 ---
 
-## 9. Honest limitations
+## 9. Hosted deployment (Streamlit Community Cloud)
+
+The app is packaged so that a plain `git clone` of this repository is enough to deploy it.
+
+| Piece | Size | How it travels |
+|---|---|---|
+| CV checkpoints (image + visit) | 44.8 MB each | tracked in git (below GitHub's 100 MB limit) |
+| Tokenizer, `config.json`, metrics | < 1 MB | tracked in git |
+| Language-model weights, float16 | 209 MB (4 × ≈54.7 MB) | GitHub Release `nlp-model-v1`, four parts fetched once at start-up |
+
+Start-up bootstrap (`utils/weights.py`):
+
+- downloads `model.safetensors.part0` … `part3` and verifies each part's byte count and SHA-256;
+- concatenates them into `model.safetensors.part`, then verifies the assembled file against
+  `9bf0d24dfa8733349a15d4a71731878c6e610699065f5ef1d89d729110472b67` and 219,004,814 bytes
+  before promoting it with `os.replace` — a dropped connection can never leave a partial checkpoint;
+- the split is a workaround for the publishing uplink: GitHub closes an upload request after
+  ~25–30 min, which a single 219 MB upload at ~60–90 KB/s never survives, while each 54.7 MB part
+  completes in 12–16 minutes (`python -m nlp.split_asset` reproduces it);
+- guards against duplicate downloads with an exclusive lock file;
+- writes a marker so later restarts skip both the download and the hashing;
+- never replaces an existing local export (the float32 checkpoint produced by `nlp.training`);
+- degrades gracefully: if the fetch is impossible the vision model, fusion and reports still work,
+  the language model is reported as unavailable, and a **Retry weight download** button appears on
+  the Technical Information page.
+
+Deployment differences, each verified locally:
+
+| Change | Why | Evidence |
+|---|---|---|
+| CPU-only PyTorch wheels (`requirements.txt`) | no GPU on the free tier, and the CUDA wheel is ~4× larger | wheel index checked for Python 3.12/3.13 |
+| float16 checkpoint loaded as float16 | keeps the process under the 1 GB free-tier limit | 12-note parity: max \|Δscore\| 0.0032, **0** threshold flips, identical top label |
+| `packages.txt` → `libgomp1` | OpenMP runtime needed by CPU PyTorch | required by the wheel |
+| `.streamlit/config.toml` (root + app folder) | theme, 20 MB upload cap, no file watcher | matches `CV_MAX_UPLOAD_MB` |
+
+Estimated footprint on the free tier: ≈ 350 MB idle, ≈ 550 MB after a vision analysis,
+≈ 850 MB with both models resident — inside the guaranteed 1 GB.
+
+`DEPLOY.md` contains the one-click deployment URL, the exact settings and a troubleshooting table.
+
+---
+
+## 10. Honest limitations
 
 - Vision labels are check-up-level keywords inherited by photographs — not lesion annotations.
 - Dental Caries CV performance is weak (AUROC ≈ 0.66).
@@ -194,7 +237,7 @@ See `TEST_REPORT.md` for exact commands and captured output.
 
 ---
 
-## 10. How to run
+## 11. How to run
 
 ```powershell
 cd E:\Dental_Project\Multimodal_Dental_Assistant
@@ -206,7 +249,7 @@ python -m cv.training --verify       # verify CV artifacts (or scripts\verify_cv
 
 ---
 
-## 11. Preservation statement
+## 12. Preservation statement
 
 - `E:\Dental_Project\Original_Project` remains byte-for-byte identical to the supplied project
   (all 20 files hash-identical; only transient `__pycache__` files differ).
