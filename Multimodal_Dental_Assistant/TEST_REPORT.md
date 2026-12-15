@@ -16,9 +16,9 @@ transformers 5.27.1, streamlit 1.68.0, starlette 1.0.0
 
 | Check | Command | Result |
 |---|---|---|
-| Full test suite, run 1 | `python -m pytest -q` | **98 passed** in 29.79 s |
-| Full test suite, run 2 | `python -m pytest -q` | **98 passed** in 29.30 s |
-| Full test suite, run 3 | `python -m pytest -q` | **98 passed** in 31.49 s |
+| Full test suite, run 1 | `python -m pytest -q` | **99 passed** in 32.15 s |
+| Full test suite, run 2 | `python -m pytest -q` | **99 passed** in 35.30 s |
+| Full test suite, run 3 | `python -m pytest -q` | **99 passed** in 32.00 s |
 | CV artifact verification | `scripts\verify_cv.cmd` | All files present, both checkpoints load, thresholds complete |
 | Streamlit server (local) | `python -m streamlit run app.py` | Started; all seven sections render without exceptions |
 | Live AppTest with real models | seed inputs → click Run | CV + NLP + fusion + report downloads all produced |
@@ -26,9 +26,9 @@ transformers 5.27.1, streamlit 1.68.0, starlette 1.0.0
 | Real GitHub release download | 4 parts from `nlp-model-v1` | Downloaded, per-part and assembled hash verified, float16 load, prediction, AppTest |
 | Degraded start (download blocked) | simulated cloud checkout | App starts with 0 exceptions, language model reported unavailable |
 
-No skips remain. `98 tests collected` and `98 passed` in three consecutive runs.
+No skips remain. `99 tests collected` and `99 passed` in three consecutive runs.
 
-### Test inventory (98)
+### Test inventory (99)
 
 | Module | Tests | Scope |
 |---|---:|---|
@@ -41,7 +41,7 @@ No skips remain. `98 tests collected` and `98 passed` in three consecutive runs.
 | `tests/test_weights.py` | 14 | single-file download, 4-part download/assembly, per-part and full SHA-256, size checks, cache marker, lock cleanup, failure paths, split tool round-trip, safetensors dtype parsing |
 | `tests/test_streamlit.py` | 13 | app startup, seven-section navigation, empty-state rendering |
 | `tests/test_streamlit_flow.py` | 5 | populated-state rendering, findings, Grad-CAM, fusion cards, downloads |
-| `tests/test_deployment.py` | 2 | CPU-only requirements parity between the two copies, root entry-point shim |
+| `tests/test_deployment.py` | 3 | CPU-only requirements parity between the two copies, root entry-point shim, comment-free `packages.txt` |
 
 ---
 
@@ -51,13 +51,13 @@ No skips remain. `98 tests collected` and `98 passed` in three consecutive runs.
 $ python -m pytest -q
 ........................................................................ [ 75%]
 ........................                                                 [100%]
-98 passed in 29.79s
+99 passed in 32.15s
 
 $ python -m pytest -q
-98 passed in 29.30s
+99 passed in 35.30s
 
 $ python -m pytest -q
-98 passed in 31.49s
+99 passed in 32.00s
 ```
 
 ---
@@ -359,6 +359,14 @@ were removed afterwards, and the Technical Information page reports
     and the full CPU set was resolved wheel-only for `cp312-manylinux_2_28_x86_64` with
     `pip install --dry-run --only-binary=:all: --python-version 3.12 --platform manylinux_2_28_x86_64`.
 
+11. **`packages.txt` comments broke the apt step.** Community Cloud feeds *every line* of
+    `packages.txt` to `apt-get`, so the explanatory `#` comments became package names and the
+    build died with `E: Unable to locate package #` → `installer returned a non-zero exit code`,
+    leaving the app at "Oh no. Error running app." (read from the Cloud build log on 2026-12-15).
+    Both `packages.txt` files are now a bare `libgomp1` line, and
+    `test_packages_txt_contains_only_apt_package_names` fails on any comment, blank-line payload or
+    whitespace so this cannot regress.
+
 ---
 
 ## 9. Preservation check
@@ -366,5 +374,6 @@ were removed afterwards, and the Technical Information page reports
 `E:\Dental_Project\Original_Project` is byte-for-byte identical to the supplied project.
 All 20 non-transient files hash-identical; only `__pycache__` bytecode files differ.
 No original file was deleted, renamed, moved or overwritten.
+
 
 
