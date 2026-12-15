@@ -12,6 +12,7 @@ uploaded by hand.
 | Python dependencies | `requirements.txt` (repository root) | CPU-only PyTorch wheel |
 | System packages | `packages.txt` (repository root) | `libgomp1` |
 | Streamlit settings | `.streamlit/config.toml` (root and app folder) | theme, upload limit |
+| Root entry point | `streamlit_app.py` | runs `Multimodal_Dental_Assistant/app.py`, so Streamlit's default main-file path also works |
 
 ---
 
@@ -29,6 +30,10 @@ Then:
 2. Set **Main file path** to `Multimodal_Dental_Assistant/app.py` (already filled in).
 3. Open **Advanced settings → Python version** and choose **3.12**.
 4. Click **Deploy**. The first build takes a few minutes (PyTorch CPU wheel ≈ 230 MB).
+
+> If the main file path is left at Streamlit's default, the root `streamlit_app.py`
+> shim starts the real app anyway. Setting it explicitly to
+> `Multimodal_Dental_Assistant/app.py` is still the recommended configuration.
 
 > The same screen is reachable from <https://share.streamlit.io> → **Create app** →
 > **Deploy a public app from GitHub**.
@@ -127,5 +132,6 @@ while a 54.7 MB part completes in 12–16 minutes.
 | "Language model unavailable" on first load | first download failed | Technical Information → **Retry weight download** |
 | App restarts after a while | 12 h of inactivity puts free apps to sleep | open the URL once; the checkpoint is re-fetched if the container was recycled |
 | "This app has gone over its resource limits" | > 1 GB RSS | keep the float16 checkpoint and the CPU wheels (they are already configured) |
+| "Oh no. Error running app." | wrong main file path, or Python version without PyTorch CPU wheels | set **Main file path** to `Multimodal_Dental_Assistant/app.py` (or leave the default and rely on `streamlit_app.py`), then **Manage app → Settings → Python 3.12** and reboot |
 | Build fails on `torch==2.14.1+cpu` | Python version without a CPU wheel | use Python 3.12 in Advanced settings |
 | Upload rejected | file above 20 MB | `maxUploadSize` in `.streamlit/config.toml` |
