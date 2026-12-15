@@ -31,7 +31,7 @@ Build a complete, real, working multimodal dental assistant from the supplied CV
 | Fusion | Decision-level label-family integration, no invented confidence | Complete |
 | App | Seven sections, custom CSS, sidebar navigation, local processing | Complete |
 | Reports | PDF (ReportLab), JSON, Markdown, saved bundles | Complete |
-| Tests | Pytest suite covering CV, NLP, fusion, reports, pipeline, deployment, Streamlit | Complete (97 passed) |
+| Tests | Pytest suite covering CV, NLP, fusion, reports, pipeline, deployment, Streamlit | Complete (98 passed) |
 | Deployment | CPU-only cloud packaging, one-time checkpoint download, `DEPLOY.md` | Complete |
 | Docs | README, FINAL_SUMMARY, TEST_REPORT, PROJECT_AUDIT, requirements | Complete |
 
@@ -175,7 +175,7 @@ Grad-CAM binary payloads are excluded from JSON; only metadata and availability 
 | Scope blocking for radiograph-like input | Pass |
 | Report generation (JSON/Markdown/PDF) | Pass, 3-page PDF inspected |
 | Streamlit launch | Pass, all seven sections render |
-| Full pytest suite | Pass — 97 passed |
+| Full pytest suite | Pass — 98 passed |
 
 See `TEST_REPORT.md` for exact commands and captured output.
 
@@ -211,7 +211,7 @@ Deployment differences, each verified locally:
 
 | Change | Why | Evidence |
 |---|---|---|
-| CPU-only PyTorch wheels (`requirements.txt`) | no GPU on the free tier, and the CUDA wheel is ~4× larger | wheel index checked for Python 3.12/3.13 |
+| CPU-only PyTorch wheels in both `requirements.txt` copies | no GPU on the free tier, and Cloud reads the copy next to the entrypoint first | wheel-only resolution checked for `cp312-manylinux_2_28_x86_64` |
 | float16 checkpoint loaded as float16 | keeps the process under the 1 GB free-tier limit | 12-note parity: max \|Δscore\| 0.0032, **0** threshold flips, identical top label |
 | `packages.txt` → `libgomp1` | OpenMP runtime needed by CPU PyTorch | required by the wheel |
 | `.streamlit/config.toml` (root + app folder) | theme, 20 MB upload cap, no file watcher | matches `CV_MAX_UPLOAD_MB` |
@@ -256,4 +256,5 @@ python -m cv.training --verify       # verify CV artifacts (or scripts\verify_cv
 - The original CV inference module is vendored unchanged.
 - No original file was deleted, renamed, moved, or overwritten.
 - All new code, artifacts, and reports live under `Multimodal_Dental_Assistant/`.
+
 

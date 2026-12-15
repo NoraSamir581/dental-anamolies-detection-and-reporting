@@ -5,7 +5,7 @@
 **Test date:** 2026-12-13 … 2026-12-14 (local), plus the deployment verification of 2026-12-14
 **Runner:** `python -m pytest -q` (pytest 9.1.1, Python 3.14.0)
 **Environment:** Windows 11, CUDA Quadro T1000 (4.29 GB), torch 2.14.1+cu126,
-transformers 5.27.1, streamlit 1.57.0
+transformers 5.27.1, streamlit 1.68.0, starlette 1.0.0
 
 > Every result below comes from an executed command, and the terminal output is quoted.
 > No test is reported as passing unless it was actually run.
@@ -16,9 +16,9 @@ transformers 5.27.1, streamlit 1.57.0
 
 | Check | Command | Result |
 |---|---|---|
-| Full test suite, run 1 | `python -m pytest -q` | **97 passed** in 32.36 s |
-| Full test suite, run 2 | `python -m pytest -q` | **97 passed** in 32.80 s |
-| Full test suite, run 3 | `python -m pytest -q` | **97 passed** in 32.39 s |
+| Full test suite, run 1 | `python -m pytest -q` | **98 passed** in 29.79 s |
+| Full test suite, run 2 | `python -m pytest -q` | **98 passed** in 29.30 s |
+| Full test suite, run 3 | `python -m pytest -q` | **98 passed** in 31.49 s |
 | CV artifact verification | `scripts\verify_cv.cmd` | All files present, both checkpoints load, thresholds complete |
 | Streamlit server (local) | `python -m streamlit run app.py` | Started; all seven sections render without exceptions |
 | Live AppTest with real models | seed inputs → click Run | CV + NLP + fusion + report downloads all produced |
@@ -26,9 +26,9 @@ transformers 5.27.1, streamlit 1.57.0
 | Real GitHub release download | 4 parts from `nlp-model-v1` | Downloaded, per-part and assembled hash verified, float16 load, prediction, AppTest |
 | Degraded start (download blocked) | simulated cloud checkout | App starts with 0 exceptions, language model reported unavailable |
 
-No skips remain. `97 tests collected` and `97 passed` in three consecutive runs.
+No skips remain. `98 tests collected` and `98 passed` in three consecutive runs.
 
-### Test inventory (97)
+### Test inventory (98)
 
 | Module | Tests | Scope |
 |---|---:|---|
@@ -39,8 +39,9 @@ No skips remain. `97 tests collected` and `97 passed` in three consecutive runs.
 | `tests/test_report.py` | 11 | JSON schema, Markdown, PDF build, heatmap stripping, section numbering |
 | `tests/test_pipeline.py` | 6 | end-to-end orchestration, input accounting, error tolerance |
 | `tests/test_weights.py` | 14 | single-file download, 4-part download/assembly, per-part and full SHA-256, size checks, cache marker, lock cleanup, failure paths, split tool round-trip, safetensors dtype parsing |
-| `tests/test_streamlit.py` | 14 | app startup, root entry-point shim, seven-section navigation, empty-state rendering |
+| `tests/test_streamlit.py` | 13 | app startup, seven-section navigation, empty-state rendering |
 | `tests/test_streamlit_flow.py` | 5 | populated-state rendering, findings, Grad-CAM, fusion cards, downloads |
+| `tests/test_deployment.py` | 2 | CPU-only requirements parity between the two copies, root entry-point shim |
 
 ---
 
@@ -50,13 +51,13 @@ No skips remain. `97 tests collected` and `97 passed` in three consecutive runs.
 $ python -m pytest -q
 ........................................................................ [ 75%]
 ........................                                                 [100%]
-97 passed in 32.36s
+98 passed in 29.79s
 
 $ python -m pytest -q
-97 passed in 32.80s
+98 passed in 29.30s
 
 $ python -m pytest -q
-97 passed in 32.39s
+98 passed in 31.49s
 ```
 
 ---
@@ -348,7 +349,15 @@ were removed afterwards, and the Technical Information page reports
    `Multimodal_Dental_Assistant/requirements.txt` — which still pinned `torch==2.14.1+cu126` with
    the CUDA index. On a GPU-less container that pulls ~3 GB of CUDA libraries and the app goes
    down. Both requirements files are now CPU-only (the GPU build is documented as an optional
-   local step), and `packages.txt` is mirrored next to the entrypoint as well.
+   local step), `packages.txt` is mirrored next to the entrypoint as well, and
+   `tests/test_deployment.py` fails if the two files drift apart.
+
+10. **The requirements pinned a Streamlit older than the tested one.** The environment the app was
+    verified on runs Streamlit 1.68.0 with `starlette 1.0.0` / `uvicorn 0.46.0`, while the shipped
+    pin was 1.57.0, which lets pip choose a different (and on Community Cloud known-broken)
+    starlette. The pins now name the tested versions, the static-server trio is pinned explicitly,
+    and the full CPU set was resolved wheel-only for `cp312-manylinux_2_28_x86_64` with
+    `pip install --dry-run --only-binary=:all: --python-version 3.12 --platform manylinux_2_28_x86_64`.
 
 ---
 
@@ -357,4 +366,5 @@ were removed afterwards, and the Technical Information page reports
 `E:\Dental_Project\Original_Project` is byte-for-byte identical to the supplied project.
 All 20 non-transient files hash-identical; only `__pycache__` bytecode files differ.
 No original file was deleted, renamed, moved or overwritten.
+
 
