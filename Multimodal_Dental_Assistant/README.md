@@ -62,11 +62,13 @@ Multimodal_Dental_Assistant/
 From `E:\Dental_Project\Multimodal_Dental_Assistant`:
 
 ```powershell
-# 1. Install the CUDA wheels first (CPU-only machines: use plain torch/torchvision)
-pip install torch==2.14.1+cu126 torchvision==0.29.1+cu126 --index-url https://download.pytorch.org/whl/cu126
+# 1. Runtime + test dependencies (CPU build of PyTorch)
 pip install -r requirements.txt
 
-# 2. Launch the app
+# 2. Optional: faster local inference on a CUDA GPU — replaces the CPU build
+pip install torch==2.14.1+cu126 torchvision==0.29.1+cu126 --index-url https://download.pytorch.org/whl/cu126
+
+# 3. Launch the app
 python -m streamlit run app.py
 ```
 

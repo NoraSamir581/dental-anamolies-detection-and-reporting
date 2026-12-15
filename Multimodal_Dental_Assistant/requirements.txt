@@ -1,23 +1,24 @@
 # Dentivue — Multimodal Dental Assistant
-# Runtime requirements, pinned to the versions used for training, testing and
-# the delivered verification run.
 #
-# Python 3.14 was used locally. PyTorch wheels are distributed from the CUDA
-# index; install them first (adjust cu126 to your CUDA runtime):
+# Streamlit Community Cloud looks for requirements.txt **next to the entrypoint**
+# first, and only then in the repository root. A hosted build therefore uses THIS
+# file. It must stay CPU-only: the cloud image has no GPU, and the CUDA wheels add
+# ~3 GB and push the process over the 1 GB free-tier limit.
 #
+# Local GPU machines: install these first, then replace the CPU build with the
+# CUDA wheels if you want GPU inference (the app falls back to CPU automatically):
+#
+#   pip install -r requirements.txt
 #   pip install torch==2.14.1+cu126 torchvision==0.29.1+cu126 \
 #       --index-url https://download.pytorch.org/whl/cu126
 #
-# CPU-only machines can install plain `torch` / `torchvision` instead; both
-# models fall back to CPU automatically.
-#
-# Hosted deployment (Streamlit Community Cloud) uses the repository-root
-# requirements.txt instead, which pins the CPU-only wheels:
-#   torch==2.14.1+cpu, torchvision==0.29.1+cpu
-# See DEPLOY.md.
+# The repository-root requirements.txt is the same CPU set.
 
-torch==2.14.1+cu126
-torchvision==0.29.1+cu126
+--extra-index-url https://download.pytorch.org/whl/cpu
+
+torch==2.14.1+cpu
+torchvision==0.29.1+cpu
+
 transformers==5.27.1
 safetensors==0.8.0
 
@@ -31,8 +32,5 @@ pillow==12.1.1
 reportlab==4.4.2
 psutil==7.2.2
 
-# Test tooling
+# Test tooling (harmless in the cloud image)
 pytest==9.1.1
-
-# Optional: render PDF pages for visual checks (not required by the app)
-# pypdfium2==5.0.0

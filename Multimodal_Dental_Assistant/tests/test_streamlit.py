@@ -10,6 +10,15 @@ from streamlit.testing.v1 import AppTest
 import config
 
 APP_PATH = str(Path(__file__).resolve().parents[1] / "app.py")
+SHIM_PATH = Path(config.PROJECT_PARENT) / "streamlit_app.py"
+
+
+def test_root_entry_point_shim_delegates_to_the_app():
+    """Streamlit Cloud falls back to a root streamlit_app.py; it must exist and point home."""
+    assert SHIM_PATH.exists(), f"missing root entry point: {SHIM_PATH}"
+    body = SHIM_PATH.read_text(encoding="utf-8")
+    assert "Multimodal_Dental_Assistant" in body
+    assert "runpy.run_path" in body
 
 
 def run_app() -> AppTest:

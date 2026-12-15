@@ -9,8 +9,8 @@ uploaded by hand.
 | CV checkpoints (2 × 44.8 MB) | `Multimodal_Dental_Assistant/artifacts/cv/*.pt` | tracked in git |
 | Language-model tokenizer + `config.json` | `Multimodal_Dental_Assistant/artifacts/nlp/model/` | tracked in git |
 | Language-model weights (209 MB, float16) | GitHub Release `nlp-model-v1`, four parts (`model.safetensors.part0` … `part3`) | downloaded once at start-up, each part verified, then the assembled file verified |
-| Python dependencies | `requirements.txt` (repository root) | CPU-only PyTorch wheel |
-| System packages | `packages.txt` (repository root) | `libgomp1` |
+| Python dependencies | `requirements.txt` (app folder **and** repository root) | both CPU-only: the cloud build looks in the app directory first |
+| System packages | `packages.txt` (app folder and repository root) | `libgomp1` |
 | Streamlit settings | `.streamlit/config.toml` (root and app folder) | theme, upload limit |
 | Root entry point | `streamlit_app.py` | runs `Multimodal_Dental_Assistant/app.py`, so Streamlit's default main-file path also works |
 
@@ -133,5 +133,6 @@ while a 54.7 MB part completes in 12–16 minutes.
 | App restarts after a while | 12 h of inactivity puts free apps to sleep | open the URL once; the checkpoint is re-fetched if the container was recycled |
 | "This app has gone over its resource limits" | > 1 GB RSS | keep the float16 checkpoint and the CPU wheels (they are already configured) |
 | "Oh no. Error running app." | wrong main file path, or Python version without PyTorch CPU wheels | set **Main file path** to `Multimodal_Dental_Assistant/app.py` (or leave the default and rely on `streamlit_app.py`), then **Manage app → Settings → Python 3.12** and reboot |
+| App is "down" right after deploy, or the build installs CUDA wheels | the cloud build reads the `requirements.txt` **next to the entrypoint**; it used to pin `+cu126` | both requirements files are CPU-only now — redeploy with the current `main` |
 | Build fails on `torch==2.14.1+cpu` | Python version without a CPU wheel | use Python 3.12 in Advanced settings |
 | Upload rejected | file above 20 MB | `maxUploadSize` in `.streamlit/config.toml` |
