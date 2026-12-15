@@ -8,9 +8,12 @@ import config
 
 APP_REQUIREMENTS = Path(config.PROJECT_ROOT) / "requirements.txt"
 ROOT_REQUIREMENTS = Path(config.PROJECT_PARENT) / "requirements.txt"
+APP_PACKAGES = Path(config.PROJECT_ROOT) / "packages.txt"
+ROOT_PACKAGES = Path(config.PROJECT_PARENT) / "packages.txt"
 SHIM = Path(config.PROJECT_PARENT) / "streamlit_app.py"
 
 _PIN = re.compile(r"^([A-Za-z0-9_.\-]+)==([^\s#]+)")
+_PACKAGE = re.compile(r"^[a-z0-9][a-z0-9+.\-]*(:[a-z0-9\-]+)?$")
 
 
 def _pins(path: Path) -> dict[str, str]:
@@ -49,3 +52,23 @@ def test_root_entry_point_shim_delegates_to_the_app():
     body = SHIM.read_text(encoding="utf-8")
     assert "Multimodal_Dental_Assistant" in body
     assert "runpy.run_path" in body
+
+
+def test_packages_txt_contains_only_apt_package_names():
+    """Streamlit Cloud feeds every line of packages.txt to apt-get.
+
+    A ``#`` comment becomes a package argument (``E: Unable to locate package #``)
+    and apt exits non-zero, which fails the whole build — that is exactly what took
+    the hosted app down. Both copies must therefore be a bare list of package names.
+    """
+    for path in (APP_PACKAGES, ROOT_PACKAGES):
+        assert path.exists(), f"missing {path}"
+        lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        assert lines, f"{path} is empty"
+        for line in lines:
+            assert not line.lstrip().startswith("#"), f"comment in {path}: {line!r}"
+            assert _PACKAGE.match(line.strip()), f"not an apt package name in {path}: {line!r}"
+        assert "libgomp1" in [line.strip() for line in lines]
+        assert " " not in path.read_text(encoding="utf-8")
+
+    assert APP_PACKAGES.read_text(encoding="utf-8") == ROOT_PACKAGES.read_text(encoding="utf-8")

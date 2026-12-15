@@ -1,3 +1,1 @@
-# System packages for the Streamlit Community Cloud image (Debian slim).
-# libgomp1 is the OpenMP runtime that the CPU build of PyTorch links against.
 libgomp1
